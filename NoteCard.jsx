@@ -2,12 +2,17 @@ import React from "react";
 import {API_URL} from "../utils/api";
 
 function NoteCard({ note, onView, onEdit, onDelete, showEdit = false, showDelete = false }) {
+    const images = Array.isArray(note.images)
+        ? note.images
+        : note.image
+            ? [note.image]
+            : [];
 
     return (
         <div className="note-card">
 
-            {note.image && (
-                <img src={`${API_URL}/uploads/${encodeURIComponent(note.image)}`} alt="Study material" className="note-image"/>
+            {images[0] && (
+                <img src={`${API_URL}/uploads/${encodeURIComponent(images[0])}`} alt="Study material" className="note-image"/>
             )}
 
             <div className="note-card-content">

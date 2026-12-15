@@ -20,7 +20,7 @@ function UploadReviewerPage({ user, logout }) {
                     <div>
                         <p className="eyebrow">ADD TO YOUR STUDY LIBRARY</p>
                         <h1>Upload Reviewer</h1>
-                        <p>Upload an image of your notes to create a reviewer.</p>
+                        <p>Upload 1-5 photos of your notes to create a reviewer.</p>
                     </div>
                 </header>
 

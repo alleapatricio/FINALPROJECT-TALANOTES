@@ -6,7 +6,7 @@ function UploadNotes({ onSuccess, onCancel }) {
     const [title, setTitle] = useState("");
     const [subject, setSubject] = useState("");
     const [content, setContent] = useState("");
-    const [image, setImage] = useState(null);
+    const [images, setImages] = useState([]);
     const [isPublic, setIsPublic] = useState(false);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
@@ -15,8 +15,8 @@ function UploadNotes({ onSuccess, onCancel }) {
 
         event.preventDefault();
 
-        if (!image) {
-            setMessage("Please select an image to upload.");
+        if (images.length < 1 || images.length > 5) {
+            setMessage("Please select between 1 and 5 photos.");
             return;
         }
 
@@ -31,7 +31,8 @@ function UploadNotes({ onSuccess, onCancel }) {
             formData.append("subject", subject);
             formData.append("content", content);
             formData.append("is_public", String(isPublic));
-            formData.append("image", image);
+            formData.append("upload_type", "photos");
+            images.forEach((image) => formData.append("images", image));
 
             await apiRequest("/api/notes", {
                 method: "POST",
@@ -41,7 +42,7 @@ function UploadNotes({ onSuccess, onCancel }) {
             setTitle("");
             setSubject("");
             setContent("");
-            setImage(null);
+            setImages([]);
             setIsPublic(false);
 
             event.target.reset();
@@ -104,22 +105,32 @@ function UploadNotes({ onSuccess, onCancel }) {
                     required
                 />
 
-                <label>Choose Notes Image</label>
+                <label>Select a Photo (1-5)</label>
                 <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) =>
-                        setImage(e.target.files[0] || null)
-                    }
+                    multiple
+                    onChange={(event) => {
+                        const selectedImages = Array.from(event.target.files || []);
+                        setMessage("");
+
+                        if (selectedImages.length > 5) {
+                            setImages([]);
+                            event.target.value = "";
+                            setMessage("You can upload a maximum of 5 photos.");
+                            return;
+                        }
+
+                        setImages(selectedImages);
+                    }}
                     required
                 />
 
-                {image && (
-
+                {images.length > 0 && (
                     <p className="selected-file">
-                        Selected file: {image.name}
+                        {images.length} photo{images.length === 1 ? "" : "s"} selected:{" "}
+                        {images.map((image) => image.name).join(", ")}
                     </p>
-
                 )}
 
                 <label className="share-checkbox">
