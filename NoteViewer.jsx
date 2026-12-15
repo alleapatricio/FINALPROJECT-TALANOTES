@@ -4,12 +4,16 @@ import { API_URL } from "../utils/api";
 function NoteViewer({ note, onClose, showCloseButton = true }) {
 
     if (!note) return null;
+    const images = Array.isArray(note.images)
+        ? note.images
+        : note.image
+            ? [note.image]
+            : [];
 
     return (
         <div className="modal-overlay">
 
             <div className="note-viewer">
-
                 <button
                     className="close-btn"
                     onClick={onClose}>
@@ -26,13 +30,14 @@ function NoteViewer({ note, onClose, showCloseButton = true }) {
                     Uploaded by: {note.author || "Student"}
                 </p>
 
-                {note.image && (
+                {images.map((image, index) => (
                     <img
-                        src={`${API_URL}/uploads/${encodeURIComponent(note.image)}`}
-                        alt="Uploaded notes"
+                        key={image}
+                        src={`${API_URL}/uploads/${encodeURIComponent(image)}`}
+                        alt={`Uploaded notes photo ${index + 1}`}
                         className="viewer-image"
                     />
-                )}
+                ))}
 
                 <div className="full-note-content">
                     {note.content}
@@ -46,6 +51,7 @@ function NoteViewer({ note, onClose, showCloseButton = true }) {
                     </button>
                 )}
             </div>
+            
         </div>
     );
 }
